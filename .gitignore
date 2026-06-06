@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.idea/
+analysis_outputs/
+diagnostics.png
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
