@@ -1,17 +1,17 @@
 # Bearing Fault Diagnostics
 
-Проект классифицирует дефекты подшипников по вибрационным признакам из набора данных CWRU. Модель обучается на готовых статистических характеристиках сигнала и определяет тип состояния: нормальная работа, дефект шарика, внутреннего кольца или внешнего кольца.
+This project detects bearing faults using vibration features from the CWRU bearing dataset. The model works with precomputed time-domain signal statistics and classifies the bearing condition as normal operation, ball fault, inner race fault, or outer race fault.
 
-## Что внутри
+## Project Files
 
-- `main.py` - основной скрипт обучения и анализа.
-- `archive.zip` - архив с датасетом и файлом `feature_time_48k_2048_load_1.csv`.
-- `requirements.txt` - зависимости для запуска.
-- `analysis_outputs/` - папка с отчетами и графиками, создается после запуска.
+- `main.py` - training, evaluation, visualization, and prediction script.
+- `archive.zip` - dataset archive with `feature_time_48k_2048_load_1.csv`.
+- `requirements.txt` - Python dependencies.
+- `analysis_outputs/` - reports and plots created after running the script.
 
-## Используемые признаки
+## Features
 
-В модели используются признаки временной области:
+The classifier uses nine vibration features:
 
 - `max`
 - `min`
@@ -23,13 +23,13 @@
 - `crest`
 - `form`
 
-Особенно важны `rms` и `crest`: они хорошо отражают общий уровень вибрации и резкие пики сигнала, которые часто появляются при повреждении подшипника.
+The `rms` feature shows the overall vibration energy. The `crest` feature describes peak behavior in the signal. Both are useful for bearing diagnostics because damaged bearings usually produce stronger and less stable vibration patterns.
 
-## Модель
+## Model
 
-Для классификации используется `RandomForestClassifier`. Он выбран потому, что хорошо работает с табличными признаками, устойчив к шуму и легко объясняется через важность признаков.
+The project uses `RandomForestClassifier`. This model is a good fit for tabular diagnostic data because it is stable, handles nonlinear relationships, and provides feature importance values that are easy to explain.
 
-Текущие параметры модели:
+Current model parameters:
 
 ```text
 n_estimators = 80
@@ -39,23 +39,28 @@ min_samples_split = 2
 class_weight = balanced
 ```
 
-## Запуск
+## Installation
 
-Создать окружение и установить зависимости:
+Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```powershell
 pip install -r requirements.txt
 ```
 
-Запустить проект:
+## Run
 
 ```powershell
 python main.py
 ```
 
-После запуска в терминале появятся точность модели и отчет по классам. В папке `analysis_outputs` будут сохранены:
+The script prints accuracy metrics and a classification report. It also creates the `analysis_outputs` folder with:
 
 - `analysis_report.txt`
 - `analysis_summary.json`
@@ -65,11 +70,22 @@ python main.py
 - `feature_importance.png`
 - `feature_importance.csv`
 
-## Результат
+## Result
 
-На тестовой выборке модель показывает точность около `0.95`. Это означает, что модель почти всегда правильно отличает нормальное состояние от разных типов дефектов подшипника.
+On the test split, the model reaches about `0.95` accuracy. This means the classifier correctly recognizes most bearing states in the prepared dataset.
 
-## Пример использования функции прогноза
+Example output:
+
+```text
+Test accuracy: 0.9478
+Cross-validation accuracy: 0.9663
+```
+
+## Prediction Function
+
+The script includes `get_prediction(sensor_data_dict)`, which accepts a dictionary with vibration features and returns a readable fault description.
+
+Example:
 
 ```python
 sensor_data = {
@@ -86,3 +102,7 @@ sensor_data = {
 
 print(get_prediction(sensor_data))
 ```
+
+## Dataset Note
+
+The dataset is based on bearing vibration measurements commonly used for fault diagnosis experiments. The archive is included so the project can be launched without downloading extra files.
